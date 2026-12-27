@@ -35,6 +35,7 @@ apps/web/test-results/
 apps/web/playwright-report/
 apps/web/.vercel/
 .next-docs/
+*.tsbuildinfo
 
 # OS & IDEs
 .DS_Store

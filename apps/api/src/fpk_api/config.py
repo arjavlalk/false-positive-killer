@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 
@@ -54,7 +55,14 @@ class Settings(BaseSettings):
         raw = self.database_url.strip() or os.environ.get("DATABASE_URL", "").strip()
         if not raw:
             db_dir = Path.cwd() / "data"
-            db_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                db_dir.mkdir(parents=True, exist_ok=True)
+                probe = db_dir / ".write_probe"
+                probe.write_text("ok", encoding="utf-8")
+                probe.unlink(missing_ok=True)
+            except OSError:
+                db_dir = Path(tempfile.gettempdir()) / "fpk_data"
+                db_dir.mkdir(parents=True, exist_ok=True)
             return f"sqlite:///{(db_dir / 'fpk.db').as_posix()}"
         if raw.startswith("postgres://"):
             return "postgresql+psycopg://" + raw[len("postgres://") :]
