@@ -1,0 +1,68 @@
+[project]
+name = "false-positive-killer-workspace"
+version = "0.1.0"
+description = "Security-hardened SARIF 2.1.0 triage and deterministic verification platform"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+
+[tool.uv.workspace]
+members = [
+    "packages/fpk-core",
+    "packages/fpk-cli",
+    "apps/api",
+]
+
+[dependency-groups]
+dev = [
+    "fpk-core",
+    "fpk-cli",
+    "fpk-api",
+    "httpx>=0.27.0",
+    "mypy>=1.11.0",
+    "pytest>=8.3.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.6.0",
+    "bandit>=1.7.9",
+]
+
+[tool.uv.sources]
+fpk-core = { workspace = true }
+fpk-cli = { workspace = true }
+fpk-api = { workspace = true }
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = [
+    "packages/fpk-core/src",
+    "packages/fpk-cli/src",
+    "apps/api/src",
+    "tests",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "N", "W", "RUF"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "S603", "S607", "S608"]
+"examples/**" = ["S101", "S105", "S106", "S301", "S403", "S404", "S506", "S602", "S603", "S605", "S607", "S608", "E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+plugins = ["pydantic.mypy"]
+mypy_path = [
+    "packages/fpk-core/src",
+    "packages/fpk-cli/src",
+    "apps/api/src",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"

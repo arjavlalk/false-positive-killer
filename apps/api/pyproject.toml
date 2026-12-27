@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fpk-api"
+version = "0.1.0"
+description = "FastAPI backend and persistence layer for False Positive Killer"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "fpk-core>=0.1.0",
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.30.0,<1.0.0",
+    "sqlalchemy>=2.0.35,<3.0.0",
+    "alembic>=1.13.3,<2.0.0",
+    "python-multipart>=0.0.12,<1.0.0",
+    "pydantic-settings>=2.5.0,<3.0.0",
+    "psycopg[binary]>=3.2.0,<4.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fpk_api"]

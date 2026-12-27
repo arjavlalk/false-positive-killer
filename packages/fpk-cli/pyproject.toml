@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fpk-cli"
+version = "0.1.0"
+description = "Offline-capable Typer CLI for False Positive Killer"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "fpk-core>=0.1.0",
+    "typer>=0.12.0,<1.0.0",
+    "rich>=13.7.0,<15.0.0",
+]
+
+[project.scripts]
+fpk = "fpk_cli.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fpk_cli"]

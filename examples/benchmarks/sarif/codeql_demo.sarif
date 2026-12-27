@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CodeQL",
+          "semanticVersion": "2.19.3",
+          "rules": [
+            {
+              "id": "py/path-injection",
+              "name": "UncontrolledDataInPathExpression",
+              "shortDescription": {
+                "text": "Uncontrolled data used in path expression"
+              },
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-022"],
+                "security-severity": "7.5"
+              }
+            },
+            {
+              "id": "py/unsafe-deserialization",
+              "name": "UnsafeDeserialization",
+              "shortDescription": {
+                "text": "Deserialization of user-controlled or untrusted data"
+              },
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-502"],
+                "security-severity": "9.3"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "py/path-injection",
+          "level": "error",
+          "message": {
+            "text": "This path depends on a user-provided filename without containment checks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/path_cases.py" },
+                "region": { "startLine": 14, "endLine": 14, "startColumn": 10 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "py/path-injection",
+          "level": "error",
+          "message": {
+            "text": "Naive '..' check does not enforce directory containment before open()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/path_cases.py" },
+                "region": { "startLine": 21, "endLine": 21, "startColumn": 10 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "py/path-injection",
+          "level": "warning",
+          "message": {
+            "text": "Path expression flows into target.read_text() (guarded by resolve + is_relative_to)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/path_cases.py" },
+                "region": { "startLine": 30, "endLine": 30, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "py/path-injection",
+          "level": "warning",
+          "message": {
+            "text": "Path expression joins os.path.basename(filename) before open()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/path_cases.py" },
+                "region": { "startLine": 35, "endLine": 35, "startColumn": 10 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "py/path-injection",
+          "level": "warning",
+          "message": {
+            "text": "Path target originates from custom_normalize() helper before read_text()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/path_cases.py" },
+                "region": { "startLine": 41, "endLine": 41, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "py/unsafe-deserialization",
+          "level": "error",
+          "message": {
+            "text": "yaml.load() called without SafeLoader."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/yaml_cases.py" },
+                "region": { "startLine": 12, "endLine": 12, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "py/unsafe-deserialization",
+          "level": "error",
+          "message": {
+            "text": "pickle.loads() deserializes untrusted bytes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/yaml_cases.py" },
+                "region": { "startLine": 16, "endLine": 16, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "py/unsafe-deserialization",
+          "level": "warning",
+          "message": {
+            "text": "YAML parsing call flagged by broad deserialization query (uses yaml.safe_load)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/yaml_cases.py" },
+                "region": { "startLine": 20, "endLine": 20, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "py/unsafe-deserialization",
+          "level": "warning",
+          "message": {
+            "text": "yaml.load() invoked with explicit Loader=yaml.SafeLoader."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/yaml_cases.py" },
+                "region": { "startLine": 24, "endLine": 24, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "py/unsafe-deserialization",
+          "level": "warning",
+          "message": {
+            "text": "yaml.load() invoked with dynamic Loader=loader_cls argument."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/yaml_cases.py" },
+                "region": { "startLine": 28, "endLine": 28, "startColumn": 12 }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

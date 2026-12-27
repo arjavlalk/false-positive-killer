@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Semgrep OSS",
+          "semanticVersion": "1.95.0",
+          "rules": [
+            {
+              "id": "python.lang.security.audit.formatted-sql-query",
+              "name": "FormattedSqlQuery",
+              "shortDescription": {
+                "text": "Possible SQL injection from formatted or concatenated SQL query"
+              },
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-089"],
+                "security-severity": "8.8"
+              }
+            },
+            {
+              "id": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text",
+              "name": "AvoidSqlAlchemyText",
+              "shortDescription": {
+                "text": "Use of sqlalchemy.text() requires careful parameterization"
+              },
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-089"],
+                "security-severity": "7.5"
+              }
+            },
+            {
+              "id": "python.lang.security.audit.subprocess-shell-true",
+              "name": "SubprocessShellTrue",
+              "shortDescription": {
+                "text": "Subprocess or shell call may enable command injection"
+              },
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-078"],
+                "security-severity": "9.1"
+              }
+            },
+            {
+              "id": "python.lang.security.audit.dangerous-subprocess-use",
+              "name": "DangerousSubprocessUse",
+              "shortDescription": {
+                "text": "Subprocess invocation detected; verify shell=False and arguments"
+              },
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-078"],
+                "security-severity": "6.5"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "python.lang.security.audit.formatted-sql-query",
+          "level": "error",
+          "message": {
+            "text": "Detected f-string interpolation directly inside cursor.execute()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/sqli_cases.py" },
+                "region": { "startLine": 15, "endLine": 15, "startColumn": 5 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text",
+          "level": "error",
+          "message": {
+            "text": "Concatenated string passed into sqlalchemy.text()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/sqli_cases.py" },
+                "region": { "startLine": 21, "endLine": 21, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.formatted-sql-query",
+          "level": "warning",
+          "message": {
+            "text": "SQL query call flagged for manual review (parameterized tuple check)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/sqli_cases.py" },
+                "region": { "startLine": 26, "endLine": 26, "startColumn": 5 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text",
+          "level": "warning",
+          "message": {
+            "text": "sqlalchemy.text() used with named bind parameters."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/sqli_cases.py" },
+                "region": { "startLine": 31, "endLine": 34, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.formatted-sql-query",
+          "level": "warning",
+          "message": {
+            "text": "Variable SQL string originates from helper build_dynamic_query()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/sqli_cases.py" },
+                "region": { "startLine": 40, "endLine": 40, "startColumn": 5 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.subprocess-shell-true",
+          "level": "error",
+          "message": {
+            "text": "Found subprocess.run with shell=True and f-string command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/command_cases.py" },
+                "region": { "startLine": 11, "endLine": 11, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.subprocess-shell-true",
+          "level": "error",
+          "message": {
+            "text": "Found os.system() invoked with concatenated host string."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/command_cases.py" },
+                "region": { "startLine": 15, "endLine": 15, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.dangerous-subprocess-use",
+          "level": "warning",
+          "message": {
+            "text": "subprocess.run invocation detected with dynamic repo_dir argument."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/command_cases.py" },
+                "region": { "startLine": 19, "endLine": 19, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.dangerous-subprocess-use",
+          "level": "note",
+          "message": {
+            "text": "subprocess.check_output called with constant command list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/command_cases.py" },
+                "region": { "startLine": 25, "endLine": 25, "startColumn": 12 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.dangerous-subprocess-use",
+          "level": "warning",
+          "message": {
+            "text": "subprocess.run called with unpacked **extra_opts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "fixtures/command_cases.py" },
+                "region": { "startLine": 29, "endLine": 29, "startColumn": 12 }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

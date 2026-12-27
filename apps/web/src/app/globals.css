@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-abyss: #101820;
+  --bg-slate: #354B60;
+  --accent-steel: #7394AC;
+  --mist-ice: #B8D0DE;
+  --surface-frost: #F0F5F7;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface-frost);
+  color: var(--bg-abyss);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+html.dark body {
+  background-color: var(--bg-abyss);
+  color: var(--surface-frost);
+}
+
+.fpk-hero-glow {
+  background:
+    radial-gradient(circle at 82% 10%, rgba(115, 148, 172, 0.28), transparent 48%),
+    radial-gradient(circle at 12% 0%, rgba(53, 75, 96, 0.35), transparent 52%),
+    linear-gradient(135deg, #101820 0%, #192633 55%, #2a3e51 100%);
+}
+
+html:not(.dark) .fpk-hero-glow {
+  background:
+    radial-gradient(circle at 84% 10%, rgba(115, 148, 172, 0.28), transparent 48%),
+    radial-gradient(circle at 14% 0%, rgba(184, 208, 222, 0.45), transparent 55%),
+    linear-gradient(135deg, #F0F5F7 0%, #E3EDF2 58%, #D6E4EC 100%);
+}
+
+.fpk-glass-pill {
+  border: 1px solid rgba(184, 208, 222, 0.25);
+  backdrop-filter: blur(12px);
+}

@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      FPK_DATABASE_URL: sqlite:////app/apps/api/data/fpk.db
+      FPK_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      FPK_AI_MODE: disabled
+    volumes:
+      - fpk_data:/app/apps/api/data
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  fpk_data:
