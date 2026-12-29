@@ -27,9 +27,9 @@ export function FourColumnCard({ item }: { item: PersistedFinding }) {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
         <Card className="p-3.5 flex flex-col justify-between gap-2.5">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#354B60] dark:text-[#7394AC]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#354B60] dark:text-[#7394AC]">
               <ShieldAlert className="h-3.5 w-3.5" />
-              <span>1. Scanner</span>
+              <span>1. Scanner Alert</span>
             </div>
             <p className="text-xs leading-relaxed text-[#101820] dark:text-[#F0F5F7]">
               {finding.message}
@@ -42,30 +42,27 @@ export function FourColumnCard({ item }: { item: PersistedFinding }) {
 
         <Card className="p-3.5 flex flex-col justify-between gap-2.5">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#354B60] dark:text-[#7394AC]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#354B60] dark:text-[#7394AC]">
               <Cpu className="h-3.5 w-3.5" />
-              <span>2. AST Evidence</span>
+              <span>2. Code Proof</span>
             </div>
             <ul className="space-y-1.5">
               {outcome.evidence.length > 0 ? (
                 outcome.evidence.map((ev, idx) => (
                   <li
                     key={`${ev.kind}-${idx}`}
-                    className="rounded-md border border-[#354B60]/15 dark:border-[#B8D0DE]/15 bg-[#F0F5F7]/70 dark:bg-[#101820]/60 p-1.5 text-xs"
+                    className="rounded-md border border-[#354B60]/15 dark:border-[#B8D0DE]/15 bg-[#F0F5F7]/70 dark:bg-[#101820]/60 p-2 text-xs"
                   >
-                    <span className="font-mono text-[10px] uppercase text-[#7394AC] mr-1">
-                      [{ev.kind}]
-                    </span>
                     {ev.summary}
                   </li>
                 ))
               ) : (
-                <li className="text-xs text-[#354B60] dark:text-[#B8D0DE]/75">No AST sink evidence.</li>
+                <li className="text-xs text-[#354B60] dark:text-[#B8D0DE]/75">No direct proof found.</li>
               )}
             </ul>
             {outcome.refusal_reason && (
-              <div className="rounded-md border border-[#7394AC]/40 bg-[#7394AC]/15 p-1.5 text-xs">
-                <strong>Refusal:</strong> {outcome.refusal_reason}
+              <div className="rounded-md border border-[#7394AC]/40 bg-[#7394AC]/15 p-2 text-xs">
+                <strong>Needs human:</strong> {outcome.refusal_reason}
               </div>
             )}
           </div>
@@ -76,9 +73,9 @@ export function FourColumnCard({ item }: { item: PersistedFinding }) {
 
         <Card className="p-3.5 flex flex-col justify-between gap-2.5">
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#354B60] dark:text-[#7394AC]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#354B60] dark:text-[#7394AC]">
               <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>3. Automated</span>
+              <span>3. Auto Verdict</span>
             </div>
             <div>
               <StatusBadge status={outcome.status} />
@@ -94,9 +91,9 @@ export function FourColumnCard({ item }: { item: PersistedFinding }) {
 
         <Card className="p-3.5 flex flex-col justify-between gap-2.5">
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#354B60] dark:text-[#7394AC]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#354B60] dark:text-[#7394AC]">
               <UserCheck className="h-3.5 w-3.5" />
-              <span>4. Human</span>
+              <span>4. Your Decision</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center rounded-full border border-[#B8D0DE]/30 bg-[#354B60]/15 dark:bg-[#354B60]/50 px-2 py-0.5 text-[11px] font-mono uppercase">
@@ -106,15 +103,15 @@ export function FourColumnCard({ item }: { item: PersistedFinding }) {
                 <StatusBadge status={decision.decided_status} />
               )}
             </div>
-            <div className="text-xs font-medium">{decision.reviewer || "Pending"}</div>
+            <div className="text-xs font-medium">{decision.reviewer || "Not reviewed yet"}</div>
             {decision.note && (
-              <p className="text-xs rounded-md border border-[#354B60]/15 dark:border-[#B8D0DE]/15 bg-[#F0F5F7]/70 dark:bg-[#101820]/60 p-1.5">
+              <p className="text-xs rounded-md border border-[#354B60]/15 dark:border-[#B8D0DE]/15 bg-[#F0F5F7]/70 dark:bg-[#101820]/60 p-2">
                 {decision.note}
               </p>
             )}
           </div>
           <div className="pt-2 border-t border-[#354B60]/15 dark:border-[#B8D0DE]/15 text-[11px] font-mono text-[#354B60] dark:text-[#B8D0DE]/80">
-            {decision.decided_at ? formatUtcTimestamp(decision.decided_at) : "Awaiting sign-off"}
+            {decision.decided_at ? formatUtcTimestamp(decision.decided_at) : "Pending review"}
           </div>
         </Card>
       </div>

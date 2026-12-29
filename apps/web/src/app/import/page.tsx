@@ -33,7 +33,7 @@ export default function ImportPage() {
         }
       })
       .catch((err) => {
-        setError(err instanceof Error ? err.message : "Failed to load workspace catalog.");
+        setError(err instanceof Error ? err.message : "Failed to load workspaces.");
       });
   }, []);
 
@@ -44,7 +44,7 @@ export default function ImportPage() {
       return;
     }
     if (file.size > MAX_CLIENT_BYTES) {
-      setError("Selected file exceeds the 10 MiB SARIF upload cap.");
+      setError("File is larger than the 10 MiB limit.");
       setSelectedFile(null);
       return;
     }
@@ -54,7 +54,7 @@ export default function ImportPage() {
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
-      setError("Select a SARIF 2.1.0 JSON file first.");
+      setError("Choose a SARIF file first.");
       return;
     }
     setSubmitting(true);
@@ -82,7 +82,12 @@ export default function ImportPage() {
 
   return (
     <div className="space-y-5 max-w-4xl mx-auto">
-      <h1 className="text-xl font-semibold tracking-tight">Import &amp; Run Triage</h1>
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">Upload Scan</h1>
+        <p className="text-sm text-[#354B60] dark:text-[#B8D0DE]/85 mt-1">
+          Upload a SARIF scan file or try one of the sample scans below.
+        </p>
+      </div>
 
       {error && <ErrorBanner message={error} />}
 
@@ -90,7 +95,7 @@ export default function ImportPage() {
         <Card className="p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Upload className="h-4 w-4 text-[#7394AC]" />
-            <h2 className="text-sm font-semibold uppercase tracking-wider">Upload SARIF 2.1.0</h2>
+            <h2 className="text-sm font-semibold">Upload Your File</h2>
           </div>
 
           <form onSubmit={handleUpload} className="space-y-4">
@@ -113,7 +118,7 @@ export default function ImportPage() {
             >
               <FileUp className="h-7 w-7 mx-auto text-[#7394AC] mb-2" />
               <div className="text-sm font-medium">
-                {selectedFile ? selectedFile.name : "Drop .sarif / .json (max 10 MiB)"}
+                {selectedFile ? selectedFile.name : "Drop a .sarif or .json file here"}
               </div>
               {selectedFile && (
                 <div className="text-xs font-mono text-[#7394AC] mt-1">
@@ -136,10 +141,10 @@ export default function ImportPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="workspace-select"
-                className="text-xs font-medium uppercase tracking-wider text-[#354B60] dark:text-[#B8D0DE]/85 flex items-center gap-1.5"
+                className="text-xs font-medium text-[#354B60] dark:text-[#B8D0DE] flex items-center gap-1.5"
               >
                 <Lock className="h-3.5 w-3.5 text-[#7394AC]" />
-                <span>Workspace</span>
+                <span>Code Folder to Check Against</span>
               </label>
               {catalog ? (
                 <select
@@ -161,7 +166,7 @@ export default function ImportPage() {
 
             <Button type="submit" disabled={submitting || !selectedFile} className="w-full">
               <ShieldCheck className="h-4 w-4" />
-              <span>{submitting ? "Verifying..." : "Import & Verify"}</span>
+              <span>{submitting ? "Checking..." : "Check Scan"}</span>
             </Button>
           </form>
         </Card>
@@ -169,7 +174,7 @@ export default function ImportPage() {
         <Card className="p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Play className="h-4 w-4 text-[#7394AC]" />
-            <h2 className="text-sm font-semibold uppercase tracking-wider">Curated Demos</h2>
+            <h2 className="text-sm font-semibold">Try a Sample Scan</h2>
           </div>
 
           <div className="space-y-3">
@@ -199,7 +204,7 @@ export default function ImportPage() {
                   >
                     <Play className="h-3.5 w-3.5" />
                     <span>
-                      {demoSubmitting === demo.demo_id ? "Running..." : "Load & Run"}
+                      {demoSubmitting === demo.demo_id ? "Running..." : "Run Sample"}
                     </span>
                   </Button>
                 </div>

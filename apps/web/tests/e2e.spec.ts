@@ -14,7 +14,7 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
   // 1. Overview dashboard
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Triage Overview/i })
+    page.getByRole("heading", { name: /Find out which security alerts are real/i })
   ).toBeVisible();
   await expect(page.getByText("20/20")).toBeVisible({ timeout: 15_000 });
 
@@ -26,10 +26,13 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
   await page.getByTestId("theme-toggle").click();
   await expect(htmlEl).toHaveClass(/dark/);
 
-  // 3. Navigate to Import & launch Semgrep demo
-  await page.getByRole("link", { name: "Import & Run" }).click();
+  // 3. Navigate to Upload Scan & launch Semgrep demo
+  await page
+    .getByRole("navigation", { name: "Primary Navigation" })
+    .getByRole("link", { name: "Upload Scan" })
+    .click();
   await expect(
-    page.getByRole("heading", { name: /Import & Run Triage/i })
+    page.getByRole("heading", { name: /Upload Scan/i })
   ).toBeVisible();
   await page.getByTestId("demo-btn-semgrep_demo").click();
 
@@ -70,8 +73,8 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
   await page.locator("body").press("j");
   await page.locator("body").press("k");
 
-  // 5. Verifiers & Benchmarks Explorer
-  await page.getByRole("link", { name: /^Verifiers$/i }).click();
+  // 5. Checks & Tests Explorer
+  await page.getByRole("link", { name: /^Checks & Tests$/i }).click();
   await expect(page.getByText("sql_injection_ast")).toBeVisible();
   await expect(page.getByText("20/20")).toBeVisible();
 

@@ -16,10 +16,10 @@ import {
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview", icon: LayoutDashboard },
-  { href: "/import", label: "Import & Run", icon: Upload },
-  { href: "/studio", label: "Triage Studio", icon: FileCode2 },
-  { href: "/verifiers", label: "Verifiers", icon: FlaskConical },
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/import", label: "Upload Scan", icon: Upload },
+  { href: "/studio", label: "Review Alerts", icon: FileCode2 },
+  { href: "/verifiers", label: "Checks & Tests", icon: FlaskConical },
   { href: "/reports", label: "Reports", icon: FileText },
 ];
 
@@ -107,8 +107,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t border-[#354B60]/15 dark:border-[#B8D0DE]/15 py-3 px-6 text-xs text-[#354B60] dark:text-[#B8D0DE]/70">
         <div className="mx-auto max-w-[1440px] flex items-center justify-between gap-2">
-          <span>likely_false_positive ≠ proven safe · Human sign-off required</span>
-          <span className="font-mono">AST-Only · MIT</span>
+          <span>Likely false positive ≠ proven safe · Human approval required</span>
+          <span className="font-mono">MIT Open Source</span>
         </div>
       </footer>
     </div>
