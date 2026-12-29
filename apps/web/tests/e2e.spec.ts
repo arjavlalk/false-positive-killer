@@ -14,7 +14,7 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
   // 1. Overview dashboard
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Evidence-First SARIF Triage/i })
+    page.getByRole("heading", { name: /Triage Overview/i })
   ).toBeVisible();
   await expect(page.getByText("20/20")).toBeVisible({ timeout: 15_000 });
 
@@ -71,7 +71,7 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
   await page.locator("body").press("k");
 
   // 5. Verifiers & Benchmarks Explorer
-  await page.getByRole("link", { name: /Verifiers & Benchmarks/i }).click();
+  await page.getByRole("link", { name: /^Verifiers$/i }).click();
   await expect(page.getByText("sql_injection_ast")).toBeVisible();
   await expect(page.getByText("20/20")).toBeVisible();
 

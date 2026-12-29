@@ -9,7 +9,6 @@ import {
   Button,
   Card,
   ErrorBanner,
-  GlassPill,
   Skeleton,
 } from "@/components/ui-primitives";
 
@@ -55,7 +54,7 @@ export default function ImportPage() {
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
-      setError("Please select a SARIF 2.1.0 JSON file first.");
+      setError("Select a SARIF 2.1.0 JSON file first.");
       return;
     }
     setSubmitting(true);
@@ -82,24 +81,16 @@ export default function ImportPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="space-y-2">
-        <GlassPill className="font-mono">SARIF 2.1.0 Ingestion · Max 10 MiB · Depth 64</GlassPill>
-        <h1 className="text-2xl font-semibold tracking-tight">Import &amp; Run Triage</h1>
-        <p className="text-sm text-[#354B60] dark:text-[#B8D0DE]/85">
-          Upload a Semgrep or CodeQL SARIF 2.1.0 report against an approved workspace, or launch one
-          of the curated paired benchmark demos directly.
-        </p>
-      </div>
+    <div className="space-y-5 max-w-4xl mx-auto">
+      <h1 className="text-xl font-semibold tracking-tight">Import &amp; Run Triage</h1>
 
       {error && <ErrorBanner message={error} />}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Upload Form */}
-        <Card className="p-6 space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card className="p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Upload className="h-4 w-4 text-[#7394AC]" />
-            <h2 className="text-base font-semibold">Upload SARIF 2.1.0 Report</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider">Upload SARIF 2.1.0</h2>
           </div>
 
           <form onSubmit={handleUpload} className="space-y-4">
@@ -112,8 +103,7 @@ export default function ImportPage() {
               onDrop={(e) => {
                 e.preventDefault();
                 setDragActive(false);
-                const dropped = e.dataTransfer.files?.[0] ?? null;
-                acceptFile(dropped);
+                acceptFile(e.dataTransfer.files?.[0] ?? null);
               }}
               className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
                 dragActive
@@ -121,16 +111,16 @@ export default function ImportPage() {
                   : "border-[#354B60]/30 dark:border-[#B8D0DE]/25"
               }`}
             >
-              <FileUp className="h-8 w-8 mx-auto text-[#7394AC] mb-2" />
+              <FileUp className="h-7 w-7 mx-auto text-[#7394AC] mb-2" />
               <div className="text-sm font-medium">
-                {selectedFile ? selectedFile.name : "Drag & drop .sarif or .json here"}
+                {selectedFile ? selectedFile.name : "Drop .sarif / .json (max 10 MiB)"}
               </div>
-              <p className="text-xs text-[#354B60] dark:text-[#B8D0DE]/75 mt-1">
-                {selectedFile
-                  ? `${(selectedFile.size / 1024).toFixed(1)} KiB ready for validation`
-                  : "Strictly validated via Pydantic v2, path traversal checks, and pure-AST inspection"}
-              </p>
-              <label className="mt-4 inline-block cursor-pointer">
+              {selectedFile && (
+                <div className="text-xs font-mono text-[#7394AC] mt-1">
+                  {(selectedFile.size / 1024).toFixed(1)} KiB
+                </div>
+              )}
+              <label className="mt-3 inline-block cursor-pointer">
                 <input
                   type="file"
                   accept=".sarif,.json,application/json"
@@ -149,7 +139,7 @@ export default function ImportPage() {
                 className="text-xs font-medium uppercase tracking-wider text-[#354B60] dark:text-[#B8D0DE]/85 flex items-center gap-1.5"
               >
                 <Lock className="h-3.5 w-3.5 text-[#7394AC]" />
-                <span>Approved Workspace Target</span>
+                <span>Workspace</span>
               </label>
               {catalog ? (
                 <select
@@ -160,57 +150,46 @@ export default function ImportPage() {
                 >
                   {catalog.workspaces.map((ws) => (
                     <option key={ws.key} value={ws.key}>
-                      {ws.label} ({ws.key})
+                      {ws.label}
                     </option>
                   ))}
                 </select>
               ) : (
                 <Skeleton className="h-9 w-full" />
               )}
-              <p className="text-xs text-[#354B60] dark:text-[#B8D0DE]/70">
-                Server rejects traversal (`..`) and symlink escapes outside the selected workspace root.
-              </p>
             </div>
 
             <Button type="submit" disabled={submitting || !selectedFile} className="w-full">
               <ShieldCheck className="h-4 w-4" />
-              <span>{submitting ? "Running Deterministic Triage..." : "Import & Verify SARIF"}</span>
+              <span>{submitting ? "Verifying..." : "Import & Verify"}</span>
             </Button>
           </form>
         </Card>
 
-        {/* Curated Demo Loaders */}
-        <Card className="p-6 space-y-4">
+        <Card className="p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Play className="h-4 w-4 text-[#7394AC]" />
-            <h2 className="text-base font-semibold">One-Click Paired Benchmark Demos</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider">Curated Demos</h2>
           </div>
-          <p className="text-xs text-[#354B60] dark:text-[#B8D0DE]/80 leading-relaxed">
-            Each demo loads a real SARIF 2.1.0 report paired against local vulnerable, patched, and
-            ambiguous Python source fixtures in <span className="font-mono">examples/benchmarks</span>.
-          </p>
 
           <div className="space-y-3">
             {!catalog ? (
               <>
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
               </>
             ) : (
               catalog.demos.map((demo) => (
                 <div
                   key={demo.demo_id}
-                  className="rounded-xl border border-[#354B60]/20 dark:border-[#B8D0DE]/20 bg-[#F0F5F7]/60 dark:bg-[#101820]/60 p-4 space-y-3"
+                  className="rounded-xl border border-[#354B60]/20 dark:border-[#B8D0DE]/20 bg-[#F0F5F7]/60 dark:bg-[#101820]/60 p-4 flex flex-col gap-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="font-medium text-sm">{demo.label}</div>
+                    <span className="font-medium text-sm">{demo.label}</span>
                     <span className="font-mono text-[11px] rounded-full border border-[#B8D0DE]/30 px-2 py-0.5 text-[#354B60] dark:text-[#B8D0DE]">
                       {demo.tool}
                     </span>
                   </div>
-                  <p className="text-xs text-[#354B60] dark:text-[#B8D0DE]/80">
-                    {demo.description}
-                  </p>
                   <Button
                     variant="secondary"
                     onClick={() => void handleDemo(demo.demo_id)}
@@ -220,7 +199,7 @@ export default function ImportPage() {
                   >
                     <Play className="h-3.5 w-3.5" />
                     <span>
-                      {demoSubmitting === demo.demo_id ? "Executing AST Verifiers..." : "Load & Run Demo"}
+                      {demoSubmitting === demo.demo_id ? "Running..." : "Load & Run"}
                     </span>
                   </Button>
                 </div>
