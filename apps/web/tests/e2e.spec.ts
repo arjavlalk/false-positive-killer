@@ -1,7 +1,27 @@
+import crypto from "node:crypto";
 import { expect, test } from "@playwright/test";
 
-test("full SARIF triage studio, 4-column card, human decision, theme toggle, and HTML report", async ({
+function createTestSessionToken(): string {
+  const secret =
+    process.env.AUTH_SECRET || "e2e-test-session-secret-not-for-prod";
+  const payload = {
+    name: "E2E Reviewer",
+    email: "e2e.reviewer@example.com",
+    exp: Date.now() + 1000 * 60 * 60,
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url"
+  );
+  const sig = crypto
+    .createHmac("sha256", secret)
+    .update(payloadB64)
+    .digest("base64url");
+  return `${payloadB64}.${sig}`;
+}
+
+test("Google login gate, SARIF triage studio, human decision, theme toggle, HTML report, and sign out", async ({
   page,
+  context,
   request,
 }) => {
   const consoleErrors: string[] = [];
@@ -11,8 +31,43 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
     }
   });
 
+  // 0. Unauthenticated visitors see the Sign-In Hero & strict OAuth error handling
+  const unauthSession = await request.get("/api/auth/session");
+  expect(unauthSession.status()).toBe(200);
+  expect(await unauthSession.json()).toEqual({
+    authenticated: false,
+    user: null,
+  });
+
+  await page.goto("/");
+  await expect(page.getByTestId("google-sign-in-btn")).toBeVisible();
+  await page.getByTestId("google-sign-in-btn").click();
+  await expect(page).toHaveURL(/\?auth_error=google_not_configured/);
+  await expect(page.getByTestId("auth-error-banner")).toContainText(
+    "Google OAuth is not configured yet"
+  );
+
+  // Verify CSRF state validation on OAuth callback
+  await page.goto("/api/auth/google/callback?state=tampered&code=testcode");
+  await expect(page).toHaveURL(/\?auth_error=invalid_state/);
+
+  // Inject valid HMAC-signed HttpOnly session cookie (simulates completed Google OAuth callback)
+  await context.addCookies([
+    {
+      name: "fpk_session",
+      value: createTestSessionToken(),
+      domain: "127.0.0.1",
+      path: "/",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+
   // 1. Overview dashboard (defaults to high-contrast light mode)
   await page.goto("/");
+  await expect(page.getByTestId("signed-in-user")).toContainText(
+    "e2e.reviewer@example.com"
+  );
   await expect(
     page.getByRole("heading", { name: /Verify security alerts against real code/i })
   ).toBeVisible();
@@ -34,9 +89,12 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
   await expect(page.getByRole("heading", { name: /Upload Scan/i })).toBeVisible();
   await page.getByTestId("demo-btn-semgrep_demo").click();
 
-  // 4. Lands in Split-Pane Triage Studio with 4-Column Card
+  // 4. Lands in Split-Pane Triage Studio with 4-Column Card & signed-in email defaulted
   await expect(page).toHaveURL(/\/studio\?runId=/);
   await expect(page.getByTestId("four-column-card")).toBeVisible();
+  await expect(page.getByLabel("Reviewer Identity")).toHaveValue(
+    "e2e.reviewer@example.com"
+  );
 
   // Select a likely_false_positive finding via status pill filter
   await page.getByRole("button", { name: "Likely FP", exact: true }).click();
@@ -45,8 +103,7 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
     "Likely false positive ≠ proven safe"
   );
 
-  // Submit human decision on that finding
-  await page.getByLabel("Reviewer Identity").fill("e2e.reviewer");
+  // Submit human decision on that finding using signed-in identity
   await page
     .getByLabel("Reviewer Audit Note")
     .fill("Verified static parameterized query in E2E suite.");
@@ -59,7 +116,11 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
   await page.reload();
   await expect(page.getByText("Approved: 1/10")).toBeVisible();
   await page.getByRole("button", { name: "Likely FP", exact: true }).click();
-  await expect(page.getByText("e2e.reviewer")).toBeVisible();
+  await expect(
+    page
+      .getByTestId("four-column-card")
+      .getByText("e2e.reviewer@example.com")
+  ).toBeVisible();
   await expect(
     page
       .getByTestId("four-column-card")
@@ -90,7 +151,11 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
   expect(reportResp.status()).toBe(200);
   const reportText = await reportResp.text();
   expect(reportText).toContain("likely_false_positive is NOT proven safe");
-  expect(reportText).toContain("e2e.reviewer");
+  expect(reportText).toContain("e2e.reviewer@example.com");
+
+  // 7. Sign out returns cleanly to Google Sign-In landing page
+  await page.getByTestId("sign-out-btn").click();
+  await expect(page.getByTestId("google-sign-in-btn")).toBeVisible();
 
   expect(consoleErrors).toEqual([]);
 });

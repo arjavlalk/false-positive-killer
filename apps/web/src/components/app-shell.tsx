@@ -8,11 +8,13 @@ import {
   FileText,
   FlaskConical,
   LayoutDashboard,
+  LogOut,
   Moon,
   ShieldCheck,
   Sun,
   Upload,
 } from "lucide-react";
+import type { SessionUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -23,9 +25,16 @@ const NAV_ITEMS = [
   { href: "/reports", label: "Reports", icon: FileText },
 ];
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  user,
+  children,
+}: {
+  user: SessionUser;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const [isDark, setIsDark] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("fpk-theme");
@@ -39,6 +48,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setIsDark(next);
     document.documentElement.classList.toggle("dark", next);
     window.localStorage.setItem("fpk-theme", next ? "dark" : "light");
+  };
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      window.location.assign("/");
+    }
   };
 
   return (
@@ -79,16 +97,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle dark and light mode"
-            data-testid="theme-toggle"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#B8D0DE] bg-[#F0F5F7] px-3 py-1.5 text-xs font-medium text-[#101820] hover:bg-[#E2EDF3] dark:border-[#B8D0DE]/30 dark:bg-[#223242] dark:text-[#F0F5F7] dark:hover:bg-[#354B60] transition-colors"
-          >
-            {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            <span>{isDark ? "Light" : "Dark"}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <div
+              className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-[#B8D0DE] bg-[#F0F5F7] px-2.5 py-1 text-xs text-[#101820] dark:border-[#B8D0DE]/30 dark:bg-[#223242] dark:text-[#F0F5F7]"
+              title={user.email}
+              data-testid="signed-in-user"
+            >
+              {user.picture ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={user.picture}
+                  alt={user.name}
+                  referrerPolicy="no-referrer"
+                  className="h-4 w-4 rounded-full object-cover"
+                />
+              ) : null}
+              <span className="max-w-[160px] truncate font-medium">{user.email}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle dark and light mode"
+              data-testid="theme-toggle"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#B8D0DE] bg-[#F0F5F7] px-3 py-1.5 text-xs font-medium text-[#101820] hover:bg-[#E2EDF3] dark:border-[#B8D0DE]/30 dark:bg-[#223242] dark:text-[#F0F5F7] dark:hover:bg-[#354B60] transition-colors"
+            >
+              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              <span>{isDark ? "Light" : "Dark"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              disabled={signingOut}
+              aria-label="Sign out"
+              data-testid="sign-out-btn"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#B8D0DE] bg-white px-2.5 py-1.5 text-xs font-medium text-[#354B60] hover:bg-[#F0F5F7] disabled:opacity-50 dark:border-[#B8D0DE]/30 dark:bg-[#182430] dark:text-[#B8D0DE] dark:hover:bg-[#354B60]/50 transition-colors"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Sign out</span>
+            </button>
+          </div>
         </div>
       </header>
 

@@ -26,6 +26,7 @@ import type {
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { CodeViewer } from "@/components/code-viewer";
+import { useAuthUser } from "@/components/auth-provider";
 import { FourColumnCard } from "@/components/four-column-card";
 import {
   Button,
@@ -57,7 +58,10 @@ export function TriageStudioClient() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  const [reviewerName, setReviewerName] = useState("appsec.reviewer");
+  const authUser = useAuthUser();
+  const [reviewerName, setReviewerName] = useState(
+    authUser?.email ?? "appsec.reviewer"
+  );
   const [reviewNote, setReviewNote] = useState("");
   const [overrideStatus, setOverrideStatus] = useState<TriageStatus>("confirmed");
   const [submittingDecision, setSubmittingDecision] = useState(false);

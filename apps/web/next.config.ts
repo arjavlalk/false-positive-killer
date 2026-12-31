@@ -6,7 +6,7 @@ const cspHeader = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' https://lh3.googleusercontent.com data: blob:",
   "font-src 'self' https://fonts.gstatic.com data:",
   `connect-src 'self' https:${isDev ? " http://127.0.0.1:* http://localhost:*" : ""}`,
   "frame-ancestors 'none'",

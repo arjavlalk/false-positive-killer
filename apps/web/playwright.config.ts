@@ -49,6 +49,10 @@ export default defineConfig({
       env: {
         ...process.env,
         NEXT_PUBLIC_API_URL: apiUrl,
+        AUTH_SECRET:
+          process.env.AUTH_SECRET || "e2e-test-session-secret-not-for-prod",
+        GOOGLE_CLIENT_ID: "",
+        GOOGLE_CLIENT_SECRET: "",
       },
     },
   ],

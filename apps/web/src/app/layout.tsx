@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
+import { AuthProvider } from "@/components/auth-provider";
+import { SignInHero } from "@/components/sign-in-hero";
+import { getSessionUser } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,11 +26,13 @@ export const metadata: Metadata = {
     "Verify static-analysis SARIF alerts against local source code with deterministic checks and human sign-off.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await getSessionUser();
+
   return (
     <html
       lang="en"
@@ -33,7 +40,13 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen font-sans antialiased selection:bg-[#7394AC]/30">
-        <AppShell>{children}</AppShell>
+        {user ? (
+          <AuthProvider user={user}>
+            <AppShell user={user}>{children}</AppShell>
+          </AuthProvider>
+        ) : (
+          <SignInHero />
+        )}
       </body>
     </html>
   );
