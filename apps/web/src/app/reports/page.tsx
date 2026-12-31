@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Download, ExternalLink, FileCode2, FileText } from "lucide-react";
+import { Download, ExternalLink, FileText } from "lucide-react";
 import { fetchRunDetail, fetchRuns, getReportDownloadUrl } from "@/lib/api";
 import type { TriageRunDetail, TriageRunSummary } from "@/lib/types";
 import { formatUtcTimestamp } from "@/lib/utils";
@@ -26,7 +26,7 @@ export default function ReportsPage() {
       const detail = await fetchRunDetail(runId);
       setSelectedRun(detail);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load run report.");
+      setError(err instanceof Error ? err.message : "Failed to load report.");
     }
   }, []);
 
@@ -46,8 +46,8 @@ export default function ReportsPage() {
   }, [selectRun]);
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-xl font-semibold tracking-tight">Auditable Triage Reports</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold tracking-tight">Auditable Triage Reports</h1>
 
       {error && <ErrorBanner message={error} />}
 
@@ -55,17 +55,17 @@ export default function ReportsPage() {
         <Skeleton className="h-64 w-full" />
       ) : runs.length === 0 ? (
         <Card className="p-8 text-center space-y-3">
-          <FileText className="h-7 w-7 mx-auto text-[#7394AC]" />
+          <FileText className="h-7 w-7 mx-auto text-[#354B60] dark:text-[#7394AC]" />
           <div className="text-sm font-medium">No reports yet</div>
           <Link href="/import">
-            <Button variant="secondary">Import or Run Demo</Button>
+            <Button variant="secondary">Upload Scan</Button>
           </Link>
         </Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <Card className="lg:col-span-4 p-4 space-y-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#354B60] dark:text-[#B8D0DE]/80">
-              Runs ({runs.length})
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#354B60] dark:text-[#B8D0DE]">
+              Scans ({runs.length})
             </h2>
             <div className="space-y-2">
               {runs.map((r) => (
@@ -75,15 +75,15 @@ export default function ReportsPage() {
                   onClick={() => void selectRun(r.id)}
                   className={`w-full text-left rounded-xl border p-3 transition-colors space-y-1 ${
                     selectedRun?.id === r.id
-                      ? "border-[#7394AC] bg-[#7394AC]/15"
-                      : "border-[#354B60]/15 dark:border-[#B8D0DE]/15 hover:border-[#7394AC]/50"
+                      ? "border-[#354B60] bg-[#F0F5F7] dark:border-[#7394AC] dark:bg-[#223242]"
+                      : "border-[#B8D0DE]/70 dark:border-[#B8D0DE]/20 hover:bg-[#F0F5F7]/60"
                   }`}
                 >
                   <div className="font-mono text-xs font-medium">{r.sarif_filename}</div>
-                  <div className="font-mono text-[11px] text-[#354B60] dark:text-[#B8D0DE]/75">
-                    {r.tool_name} · {r.summary.human_approved}/{r.summary.total} approved
+                  <div className="font-mono text-[11px] text-[#354B60] dark:text-[#B8D0DE]">
+                    {r.tool_name} · {r.summary.human_approved}/{r.summary.total} signed off
                   </div>
-                  <div className="font-mono text-[10px] text-[#7394AC]">
+                  <div className="font-mono text-[10px] text-[#354B60] dark:text-[#B8D0DE]">
                     {formatUtcTimestamp(r.created_at)}
                   </div>
                 </button>
@@ -124,67 +124,35 @@ export default function ReportsPage() {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-[#D97706]/45 bg-[#D97706]/10 px-3 py-2 text-xs text-[#92400E] dark:text-[#FDE68A]">
+                <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs text-[#B45309] dark:border-[#D97706]/50 dark:bg-[#D97706]/15 dark:text-[#FDE68A]">
                   {selectedRun.false_positive_disclaimer}
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
-                  <div className="rounded-lg border border-[#354B60]/15 dark:border-[#B8D0DE]/15 p-2.5">
-                    <div className="text-[#354B60] dark:text-[#B8D0DE]/70">Scanner</div>
-                    <div className="font-semibold mt-0.5">{selectedRun.reproducibility.tool_name}</div>
-                  </div>
-                  <div className="rounded-lg border border-[#354B60]/15 dark:border-[#B8D0DE]/15 p-2.5">
-                    <div className="text-[#354B60] dark:text-[#B8D0DE]/70">SARIF SHA</div>
-                    <div className="font-semibold mt-0.5 truncate">
-                      {selectedRun.reproducibility.sarif_sha256}
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-[#354B60]/15 dark:border-[#B8D0DE]/15 p-2.5">
-                    <div className="text-[#354B60] dark:text-[#B8D0DE]/70">Files</div>
-                    <div className="font-semibold mt-0.5">
-                      {Object.keys(selectedRun.reproducibility.source_hashes).length}
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-[#354B60]/15 dark:border-[#B8D0DE]/15 p-2.5">
-                    <div className="text-[#354B60] dark:text-[#B8D0DE]/70">AI</div>
-                    <div className="font-semibold mt-0.5">{selectedRun.reproducibility.ai_mode}</div>
-                  </div>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#354B60]/20 dark:border-[#B8D0DE]/20 uppercase tracking-wider text-[#354B60] dark:text-[#B8D0DE]/75">
-                        <th className="py-2 pr-3">Location</th>
-                        <th className="py-2 pr-3">Automated</th>
-                        <th className="py-2 pr-3">Human</th>
-                        <th className="py-2">Reviewer</th>
+                      <tr className="border-b border-[#B8D0DE] dark:border-[#B8D0DE]/20 text-[#354B60] dark:text-[#B8D0DE]">
+                        <th className="py-2 pr-3 font-medium">Location</th>
+                        <th className="py-2 pr-3 font-medium">Result</th>
+                        <th className="py-2 pr-3 font-medium">Sign-Off</th>
+                        <th className="py-2 font-medium">Reviewer</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#354B60]/10 dark:divide-[#B8D0DE]/10">
+                    <tbody className="divide-y divide-[#B8D0DE]/50 dark:divide-[#B8D0DE]/10">
                       {selectedRun.findings.map((f) => (
                         <tr key={f.id}>
-                          <td className="py-2 pr-3 font-mono">
+                          <td className="py-2.5 pr-3 font-mono">
                             {f.finding.uri}:{f.finding.start_line}
                           </td>
-                          <td className="py-2 pr-3">
+                          <td className="py-2.5 pr-3">
                             <StatusBadge status={f.outcome.status} />
                           </td>
-                          <td className="py-2 pr-3 font-mono uppercase">{f.human_decision.state}</td>
-                          <td className="py-2 font-mono">{f.human_decision.reviewer || "—"}</td>
+                          <td className="py-2.5 pr-3 font-mono uppercase">{f.human_decision.state}</td>
+                          <td className="py-2.5 font-mono">{f.human_decision.reviewer || "—"}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                </div>
-
-                <div className="flex justify-end">
-                  <Link href={`/studio?runId=${encodeURIComponent(selectedRun.id)}`}>
-                    <Button variant="ghost" className="text-xs">
-                      <FileCode2 className="h-3.5 w-3.5" />
-                      <span>Open Studio</span>
-                    </Button>
-                  </Link>
                 </div>
               </>
             )}

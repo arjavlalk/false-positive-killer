@@ -25,11 +25,11 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("fpk-theme");
-    const darkPref = saved ? saved === "dark" : true;
+    const darkPref = saved === "dark";
     setIsDark(darkPref);
     document.documentElement.classList.toggle("dark", darkPref);
   }, []);
@@ -43,20 +43,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="fpk-hero-glow border-b border-[#354B60]/20 dark:border-[#B8D0DE]/20 sticky top-0 z-40">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-4">
+      <header className="bg-white dark:bg-[#141F2A] border-b border-[#B8D0DE] dark:border-[#B8D0DE]/20 sticky top-0 z-40">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#B8D0DE]/30 bg-[#354B60]/50">
-              <ShieldCheck className="h-4 w-4 text-[#7394AC]" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#354B60] text-[#F0F5F7]">
+              <ShieldCheck className="h-4 w-4" />
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold tracking-tight text-[#101820] dark:text-[#F0F5F7]">
-                False Positive Killer
-              </span>
-              <span className="font-mono text-[11px] rounded-full border border-[#B8D0DE]/30 bg-[#7394AC]/20 px-2 py-0.5 text-[#101820] dark:text-[#B8D0DE]">
-                v0.1.0
-              </span>
-            </div>
+            <span className="text-base font-semibold tracking-tight text-[#101820] dark:text-[#F0F5F7]">
+              False Positive Killer
+            </span>
           </Link>
 
           <nav className="flex flex-wrap items-center gap-1" aria-label="Primary Navigation">
@@ -71,10 +66,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all",
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                     active
-                      ? "bg-[#7394AC]/25 text-[#101820] border border-[#7394AC]/50 dark:text-[#F0F5F7]"
-                      : "text-[#354B60] hover:bg-[#354B60]/10 dark:text-[#B8D0DE] dark:hover:bg-[#354B60]/35 border border-transparent"
+                      ? "bg-[#354B60] text-[#F0F5F7] dark:bg-[#7394AC] dark:text-[#101820]"
+                      : "text-[#354B60] hover:bg-[#F0F5F7] dark:text-[#B8D0DE] dark:hover:bg-[#354B60]/50"
                   )}
                 >
                   <Icon className="h-4 w-4" />
@@ -89,26 +84,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={toggleTheme}
             aria-label="Toggle dark and light mode"
             data-testid="theme-toggle"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#354B60]/25 bg-white/70 px-2.5 py-1.5 text-xs font-medium text-[#101820] hover:bg-white dark:border-[#B8D0DE]/25 dark:bg-[#354B60]/45 dark:text-[#F0F5F7] dark:hover:bg-[#354B60]/70 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#B8D0DE] bg-[#F0F5F7] px-3 py-1.5 text-xs font-medium text-[#101820] hover:bg-[#E2EDF3] dark:border-[#B8D0DE]/30 dark:bg-[#223242] dark:text-[#F0F5F7] dark:hover:bg-[#354B60] transition-colors"
           >
-            {isDark ? (
-              <Sun className="h-3.5 w-3.5 text-[#B8D0DE]" />
-            ) : (
-              <Moon className="h-3.5 w-3.5 text-[#354B60]" />
-            )}
+            {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             <span>{isDark ? "Light" : "Dark"}</span>
           </button>
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 py-5">
+      <main className="flex-1 mx-auto w-full max-w-[1280px] px-4 sm:px-6 py-6">
         {children}
       </main>
 
-      <footer className="border-t border-[#354B60]/15 dark:border-[#B8D0DE]/15 py-3 px-6 text-xs text-[#354B60] dark:text-[#B8D0DE]/70">
-        <div className="mx-auto max-w-[1440px] flex items-center justify-between gap-2">
-          <span>Likely false positive ≠ proven safe · Human approval required</span>
-          <span className="font-mono">MIT Open Source</span>
+      <footer className="border-t border-[#B8D0DE] dark:border-[#B8D0DE]/20 py-3 px-6 text-xs text-[#354B60] dark:text-[#B8D0DE]">
+        <div className="mx-auto max-w-[1280px] flex flex-wrap items-center justify-between gap-2">
+          <span>Likely false positive ≠ proven safe · Human sign-off required</span>
+          <span className="font-mono">v0.1.0 · MIT</span>
         </div>
       </footer>
     </div>

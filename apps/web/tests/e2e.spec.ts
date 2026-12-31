@@ -11,29 +11,27 @@ test("full SARIF triage studio, 4-column card, human decision, theme toggle, and
     }
   });
 
-  // 1. Overview dashboard
+  // 1. Overview dashboard (defaults to high-contrast light mode)
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Find out which security alerts are real/i })
+    page.getByRole("heading", { name: /Verify security alerts against real code/i })
   ).toBeVisible();
   await expect(page.getByText("20/20")).toBeVisible({ timeout: 15_000 });
 
-  // 2. Toggle Dark/Light mode
+  // 2. Toggle Light -> Dark -> Light mode
   const htmlEl = page.locator("html");
-  await expect(htmlEl).toHaveClass(/dark/);
-  await page.getByTestId("theme-toggle").click();
   await expect(htmlEl).not.toHaveClass(/dark/);
   await page.getByTestId("theme-toggle").click();
   await expect(htmlEl).toHaveClass(/dark/);
+  await page.getByTestId("theme-toggle").click();
+  await expect(htmlEl).not.toHaveClass(/dark/);
 
   // 3. Navigate to Upload Scan & launch Semgrep demo
   await page
     .getByRole("navigation", { name: "Primary Navigation" })
     .getByRole("link", { name: "Upload Scan" })
     .click();
-  await expect(
-    page.getByRole("heading", { name: /Upload Scan/i })
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Upload Scan/i })).toBeVisible();
   await page.getByTestId("demo-btn-semgrep_demo").click();
 
   // 4. Lands in Split-Pane Triage Studio with 4-Column Card

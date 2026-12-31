@@ -11,42 +11,44 @@ export const STATUS_META: Record<
   { label: string; short: string; className: string }
 > = {
   confirmed: {
-    label: "Confirmed",
+    label: "Real Bug",
     short: "CONFIRMED",
     className:
-      "border-[#E11D48]/45 bg-[#E11D48]/12 text-[#9F1239] dark:text-[#FDA4AF] dark:bg-[#E11D48]/18",
+      "border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C] dark:border-[#E11D48]/50 dark:bg-[#E11D48]/20 dark:text-[#FECDD3]",
   },
   likely_false_positive: {
-    label: "Likely False Positive",
+    label: "Likely False Alarm",
     short: "LIKELY FP",
     className:
-      "border-[#0D9488]/45 bg-[#0D9488]/12 text-[#115E59] dark:text-[#5EEAD4] dark:bg-[#0D9488]/18",
+      "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] dark:border-[#0D9488]/50 dark:bg-[#0D9488]/20 dark:text-[#99F6E4]",
   },
   needs_review: {
-    label: "Needs Review",
+    label: "Needs Human",
     short: "NEEDS REVIEW",
     className:
-      "border-[#D97706]/45 bg-[#D97706]/12 text-[#92400E] dark:text-[#FCD34D] dark:bg-[#D97706]/18",
+      "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] dark:border-[#D97706]/50 dark:bg-[#D97706]/20 dark:text-[#FDE68A]",
   },
   not_reproducible: {
-    label: "Not Reproducible",
+    label: "Missing File",
     short: "NOT REPRODUCIBLE",
     className:
-      "border-[#7394AC]/45 bg-[#7394AC]/15 text-[#101820] dark:text-[#B8D0DE] dark:bg-[#7394AC]/20",
+      "border-[#B8D0DE] bg-[#F0F5F7] text-[#354B60] dark:border-[#7394AC]/50 dark:bg-[#7394AC]/20 dark:text-[#E2EDF3]",
   },
 };
 
 export function formatUtcTimestamp(iso: string): string {
   try {
     const dt = new Date(iso);
-    return dt.toLocaleString("en-US", {
-      month: "short",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "UTC",
-      hour12: false,
-    }) + " UTC";
+    return (
+      dt.toLocaleString("en-US", {
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC",
+        hour12: false,
+      }) + " UTC"
+    );
   } catch {
     return iso;
   }

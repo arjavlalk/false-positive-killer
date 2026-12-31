@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Cpu, FlaskConical, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 import { fetchBenchmarksAndVerifiers } from "@/lib/api";
 import type { VerifiersAndBenchmarkResponse } from "@/lib/types";
 import {
@@ -24,7 +24,7 @@ export default function VerifiersPage() {
       const res = await fetchBenchmarksAndVerifiers();
       setData(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load verifiers.");
+      setError(err instanceof Error ? err.message : "Failed to load checks.");
     } finally {
       setLoading(false);
     }
@@ -37,148 +37,99 @@ export default function VerifiersPage() {
   const m = data?.benchmark.metrics;
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-xl font-semibold tracking-tight">Verifiers &amp; Benchmarks</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold tracking-tight">Checks &amp; Self-Tests</h1>
 
       {error && <ErrorBanner message={error} onRetry={() => void load()} />}
 
-      <section className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Cpu className="h-4 w-4 text-[#7394AC]" />
-          <h2 className="text-sm font-semibold uppercase tracking-wider">AST Plugins</h2>
-        </div>
-
+      <Card className="p-5 space-y-3">
+        <h2 className="text-sm font-semibold">Built-In Code Checks</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {loading || !data
             ? Array.from({ length: 4 }).map((_, i) => (
-                <Card key={i} className="p-4 space-y-2">
-                  <Skeleton className="h-5 w-48" />
-                  <Skeleton className="h-8 w-full" />
-                </Card>
+                <Skeleton key={i} className="h-16 w-full" />
               ))
             : data.verifiers.map((v) => (
-                <Card key={v.verifier_id} className="p-4 space-y-2.5">
+                <div
+                  key={v.verifier_id}
+                  className="rounded-lg border border-[#B8D0DE] dark:border-[#B8D0DE]/20 bg-[#F0F5F7] dark:bg-[#141F2A] p-3.5 space-y-2"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-sm font-semibold">{v.verifier_id}</span>
                     <div className="flex items-center gap-1.5">
                       {v.cwe_ids.map((cwe) => (
-                        <GlassPill key={cwe} className="font-mono text-[11px] py-0.5">
+                        <GlassPill key={cwe} className="font-mono text-[11px]">
                           {cwe}
                         </GlassPill>
                       ))}
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {v.supported_rules.map((rule) => (
-                      <span
-                        key={rule}
-                        className="font-mono text-[11px] rounded border border-[#354B60]/20 dark:border-[#B8D0DE]/20 px-2 py-0.5 text-[#354B60] dark:text-[#B8D0DE]/80"
-                      >
-                        {rule}
-                      </span>
-                    ))}
-                  </div>
-                </Card>
+                  <p className="text-xs text-[#354B60] dark:text-[#B8D0DE]">{v.description}</p>
+                </div>
               ))}
         </div>
-      </section>
+      </Card>
 
-      <section className="space-y-3">
-        <div className="flex items-center gap-2">
-          <FlaskConical className="h-4 w-4 text-[#7394AC]" />
-          <h2 className="text-sm font-semibold uppercase tracking-wider">Benchmark Matrix</h2>
+      <Card className="p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">Self-Test Results</h2>
+          {m && (
+            <div className="flex flex-wrap gap-3 font-mono text-xs">
+              <span>Passed: {m.passed_cases}/{m.total_cases}</span>
+              <span>Accuracy: {m.precision !== null ? `${(m.precision * 100).toFixed(0)}%` : "N/A"}</span>
+              <span>Refusals: {m.expected_refusals_caught}</span>
+            </div>
+          )}
         </div>
 
-        {loading || !m || !data ? (
+        {loading || !data ? (
           <Skeleton className="h-64 w-full" />
         ) : (
-          <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <Card className="p-3">
-                <div className="text-xs text-[#354B60] dark:text-[#B8D0DE]/75">Passed</div>
-                <div className="text-lg font-semibold font-mono mt-0.5">
-                  {m.passed_cases}/{m.total_cases}
-                </div>
-              </Card>
-              <Card className="p-3">
-                <div className="text-xs text-[#354B60] dark:text-[#B8D0DE]/75">TP</div>
-                <div className="text-lg font-semibold font-mono mt-0.5 text-[#E11D48]">
-                  {m.true_positives}
-                </div>
-              </Card>
-              <Card className="p-3">
-                <div className="text-xs text-[#354B60] dark:text-[#B8D0DE]/75">TN</div>
-                <div className="text-lg font-semibold font-mono mt-0.5 text-[#0D9488]">
-                  {m.true_negatives}
-                </div>
-              </Card>
-              <Card className="p-3">
-                <div className="text-xs text-[#354B60] dark:text-[#B8D0DE]/75">FP / FN</div>
-                <div className="text-lg font-semibold font-mono mt-0.5">
-                  {m.false_positives} / {m.false_negatives}
-                </div>
-              </Card>
-              <Card className="p-3">
-                <div className="text-xs text-[#354B60] dark:text-[#B8D0DE]/75">Precision / Recall</div>
-                <div className="text-lg font-semibold font-mono mt-0.5">
-                  {m.precision !== null ? m.precision.toFixed(2) : "N/A"} /{" "}
-                  {m.recall !== null ? m.recall.toFixed(2) : "N/A"}
-                </div>
-              </Card>
-              <Card className="p-3">
-                <div className="text-xs text-[#354B60] dark:text-[#B8D0DE]/75">Refusals</div>
-                <div className="text-lg font-semibold font-mono mt-0.5 text-[#D97706]">
-                  {(m.refusal_rate * 100).toFixed(0)}% ({m.expected_refusals_caught})
-                </div>
-              </Card>
-            </div>
-
-            <Card className="p-4 overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#354B60]/20 dark:border-[#B8D0DE]/20 uppercase tracking-wider text-[#354B60] dark:text-[#B8D0DE]/75">
-                    <th className="py-2 pr-3">Case</th>
-                    <th className="py-2 pr-3">Tool</th>
-                    <th className="py-2 pr-3">Expected</th>
-                    <th className="py-2 pr-3">Actual</th>
-                    <th className="py-2">Result</th>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#B8D0DE] dark:border-[#B8D0DE]/20 text-[#354B60] dark:text-[#B8D0DE]">
+                  <th className="py-2 pr-3 font-medium">Test Case</th>
+                  <th className="py-2 pr-3 font-medium">Scanner</th>
+                  <th className="py-2 pr-3 font-medium">Expected</th>
+                  <th className="py-2 pr-3 font-medium">Actual</th>
+                  <th className="py-2 font-medium">Result</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#B8D0DE]/50 dark:divide-[#B8D0DE]/10">
+                {data.benchmark.cases.map((c) => (
+                  <tr key={c.case_id} className="hover:bg-[#F0F5F7] dark:hover:bg-[#223242]/50">
+                    <td className="py-2.5 pr-3">
+                      <div className="font-medium">{c.title}</div>
+                      <div className="font-mono text-[11px] text-[#354B60] dark:text-[#B8D0DE]">
+                        {c.file_uri}:{c.line}
+                      </div>
+                    </td>
+                    <td className="py-2.5 pr-3 font-mono">{c.tool}</td>
+                    <td className="py-2.5 pr-3">
+                      <StatusBadge status={c.expected_status} />
+                    </td>
+                    <td className="py-2.5 pr-3">
+                      <StatusBadge status={c.actual_status} />
+                    </td>
+                    <td className="py-2.5">
+                      {c.passed ? (
+                        <span className="inline-flex items-center gap-1 text-[#0F766E] dark:text-[#5EEAD4] font-semibold">
+                          <CheckCircle2 className="h-3.5 w-3.5" /> PASS
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[#BE123C] dark:text-[#FDA4AF] font-semibold">
+                          <XCircle className="h-3.5 w-3.5" /> FAIL
+                        </span>
+                      )}
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-[#354B60]/10 dark:divide-[#B8D0DE]/10">
-                  {data.benchmark.cases.map((c) => (
-                    <tr key={c.case_id} className="hover:bg-[#354B60]/5 dark:hover:bg-[#354B60]/20">
-                      <td className="py-2 pr-3">
-                        <div className="font-medium">{c.title}</div>
-                        <div className="font-mono text-[11px] text-[#7394AC]">
-                          {c.file_uri}:{c.line}
-                        </div>
-                      </td>
-                      <td className="py-2 pr-3 font-mono">{c.tool}</td>
-                      <td className="py-2 pr-3">
-                        <StatusBadge status={c.expected_status} />
-                      </td>
-                      <td className="py-2 pr-3">
-                        <StatusBadge status={c.actual_status} />
-                      </td>
-                      <td className="py-2">
-                        {c.passed ? (
-                          <span className="inline-flex items-center gap-1 text-[#0D9488] font-medium">
-                            <CheckCircle2 className="h-3.5 w-3.5" /> PASS
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[#E11D48] font-medium">
-                            <XCircle className="h-3.5 w-3.5" /> FAIL
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          </>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

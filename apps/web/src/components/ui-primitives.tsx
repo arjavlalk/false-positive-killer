@@ -15,8 +15,8 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[#354B60]/20 bg-white/90 text-[#101820] shadow-sm transition-colors",
-        "dark:border-[#B8D0DE]/20 dark:bg-[#16222E]/90 dark:text-[#F0F5F7]",
+        "rounded-xl border border-[#B8D0DE] bg-white text-[#101820] shadow-sm transition-colors",
+        "dark:border-[#B8D0DE]/25 dark:bg-[#182430] dark:text-[#F0F5F7]",
         className
       )}
     >
@@ -36,7 +36,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
         meta.className,
         className
       )}
@@ -65,8 +65,8 @@ export function GlassPill({
   return (
     <span
       className={cn(
-        "fpk-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium",
-        "bg-[#B8D0DE]/20 text-[#101820] dark:bg-[#354B60]/45 dark:text-[#F0F5F7]",
+        "inline-flex items-center gap-1.5 rounded-full border border-[#B8D0DE] bg-[#F0F5F7] px-2.5 py-0.5 text-xs font-medium text-[#354B60]",
+        "dark:border-[#B8D0DE]/30 dark:bg-[#354B60]/60 dark:text-[#F0F5F7]",
         className
       )}
     >
@@ -87,16 +87,16 @@ export function Button({
     <button
       {...props}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all",
+        "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7394AC] disabled:pointer-events-none disabled:opacity-50",
         variant === "primary" &&
-          "bg-[#7394AC] text-[#101820] hover:bg-[#85a4bb] dark:text-[#101820] font-semibold shadow-sm",
+          "bg-[#354B60] text-[#F0F5F7] hover:bg-[#2A3C4E] dark:bg-[#7394AC] dark:text-[#101820] dark:hover:bg-[#89A7BD] font-semibold shadow-sm",
         variant === "secondary" &&
-          "border border-[#354B60]/30 bg-white text-[#101820] hover:bg-[#F0F5F7] dark:border-[#B8D0DE]/25 dark:bg-[#354B60]/40 dark:text-[#F0F5F7] dark:hover:bg-[#354B60]/70",
+          "border border-[#B8D0DE] bg-white text-[#101820] hover:bg-[#F0F5F7] dark:border-[#B8D0DE]/30 dark:bg-[#223242] dark:text-[#F0F5F7] dark:hover:bg-[#354B60]",
         variant === "ghost" &&
-          "text-[#354B60] hover:bg-[#354B60]/10 dark:text-[#B8D0DE] dark:hover:bg-[#354B60]/35",
+          "text-[#354B60] hover:bg-[#B8D0DE]/25 dark:text-[#B8D0DE] dark:hover:bg-[#354B60]/50",
         variant === "danger" &&
-          "border border-[#E11D48]/50 bg-[#E11D48]/15 text-[#9F1239] hover:bg-[#E11D48]/25 dark:text-[#FDA4AF]",
+          "border border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6] dark:border-[#E11D48]/50 dark:bg-[#E11D48]/20 dark:text-[#FECDD3]",
         className
       )}
     >
@@ -109,7 +109,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "animate-pulse rounded-lg bg-[#354B60]/15 dark:bg-[#B8D0DE]/10",
+        "animate-pulse rounded-lg bg-[#B8D0DE]/40 dark:bg-[#354B60]/60",
         className
       )}
     />
@@ -117,7 +117,7 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 export function ErrorBanner({
-  title = "Action Failed",
+  title = "Error",
   message,
   onRetry,
 }: {
@@ -128,7 +128,7 @@ export function ErrorBanner({
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E11D48]/45 bg-[#E11D48]/10 px-4 py-3 text-sm text-[#9F1239] dark:text-[#FDA4AF]"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-4 py-3 text-sm text-[#BE123C] dark:border-[#E11D48]/50 dark:bg-[#E11D48]/15 dark:text-[#FECDD3]"
     >
       <div>
         <span className="font-semibold">{title}: </span>

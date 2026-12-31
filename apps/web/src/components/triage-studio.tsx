@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Download,
   FileText,
-  Keyboard,
   Play,
   Search,
   ShieldAlert,
@@ -39,10 +38,9 @@ import {
 
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "confirmed", label: "Confirmed" },
+  { value: "confirmed", label: "Real Bugs" },
   { value: "likely_false_positive", label: "Likely FP" },
-  { value: "needs_review", label: "Needs Review" },
-  { value: "not_reproducible", label: "Not Reproducible" },
+  { value: "needs_review", label: "Needs Human" },
 ];
 
 export function TriageStudioClient() {
@@ -58,9 +56,6 @@ export function TriageStudioClient() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [severityFilter, setSeverityFilter] = useState("all");
-  const [toolFilter, setToolFilter] = useState("all");
-  const [reviewFilter, setReviewFilter] = useState("all");
 
   const [reviewerName, setReviewerName] = useState("appsec.reviewer");
   const [reviewNote, setReviewNote] = useState("");
@@ -90,7 +85,7 @@ export function TriageStudioClient() {
         setSelectedId(null);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load triage studio.");
+      setError(err instanceof Error ? err.message : "Failed to load alerts.");
     } finally {
       setLoading(false);
     }
@@ -101,25 +96,18 @@ export function TriageStudioClient() {
   }, [requestedRunId, loadRunsAndDetail]);
 
   const findings = useMemo(() => activeRun?.findings ?? [], [activeRun]);
-  const availableTools = useMemo(
-    () => Array.from(new Set(findings.map((f) => f.finding.tool))),
-    [findings]
-  );
 
   const filteredFindings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return findings.filter((item) => {
       if (statusFilter !== "all" && item.outcome.status !== statusFilter) return false;
-      if (severityFilter !== "all" && item.finding.severity !== severityFilter) return false;
-      if (toolFilter !== "all" && item.finding.tool !== toolFilter) return false;
-      if (reviewFilter !== "all" && item.human_decision.state !== reviewFilter) return false;
       if (q) {
         const hay = `${item.finding.rule_id} ${item.finding.uri} ${item.finding.message}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [findings, searchQuery, statusFilter, severityFilter, toolFilter, reviewFilter]);
+  }, [findings, searchQuery, statusFilter]);
 
   const selectedFinding: PersistedFinding | null = useMemo(() => {
     if (filteredFindings.length === 0) return null;
@@ -158,7 +146,7 @@ export function TriageStudioClient() {
   const handleDecision = async (action: "approve" | "override") => {
     if (!selectedFinding || !activeRun) return;
     if (!reviewerName.trim()) {
-      setError("Reviewer identity is required.");
+      setError("Enter your name before saving.");
       return;
     }
     setSubmittingDecision(true);
@@ -193,7 +181,7 @@ export function TriageStudioClient() {
       router.replace(`/studio?runId=${encodeURIComponent(run.id)}`);
       await loadRunsAndDetail(run.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to launch demo.");
+      setError(err instanceof Error ? err.message : "Failed to run sample.");
       setLoading(false);
     }
   };
@@ -213,15 +201,15 @@ export function TriageStudioClient() {
   if (!activeRun) {
     return (
       <Card className="p-8 text-center space-y-4 max-w-lg mx-auto">
-        <ShieldAlert className="h-8 w-8 mx-auto text-[#7394AC]" />
-        <h1 className="text-lg font-semibold">No Triage Run Loaded</h1>
+        <ShieldAlert className="h-8 w-8 mx-auto text-[#354B60] dark:text-[#7394AC]" />
+        <h1 className="text-lg font-semibold">No Scan Loaded</h1>
         <div className="flex justify-center gap-3">
           <Button onClick={() => void handleQuickDemo()} data-testid="studio-empty-demo-btn">
             <Play className="h-4 w-4" />
-            <span>Launch Semgrep Demo</span>
+            <span>Run Sample Scan</span>
           </Button>
           <Link href="/import">
-            <Button variant="secondary">Import SARIF</Button>
+            <Button variant="secondary">Upload Scan</Button>
           </Link>
         </div>
       </Card>
@@ -237,7 +225,7 @@ export function TriageStudioClient() {
             aria-label="Select Triage Run"
             value={activeRun.id}
             onChange={(e) => router.push(`/studio?runId=${encodeURIComponent(e.target.value)}`)}
-            className="rounded-lg border border-[#354B60]/30 dark:border-[#B8D0DE]/25 bg-white dark:bg-[#101820] px-3 py-1.5 text-sm font-medium"
+            className="rounded-lg border border-[#B8D0DE] dark:border-[#B8D0DE]/30 bg-white dark:bg-[#101820] px-3 py-1.5 text-sm font-medium"
           >
             {runs.map((r) => (
               <option key={r.id} value={r.id}>
@@ -245,14 +233,9 @@ export function TriageStudioClient() {
               </option>
             ))}
           </select>
-          <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
-            <GlassPill>
-              SHA: {activeRun.reproducibility.sarif_sha256.slice(0, 10)}
-            </GlassPill>
-            <GlassPill>
-              Approved: {activeRun.summary.human_approved}/{activeRun.summary.total}
-            </GlassPill>
-          </div>
+          <GlassPill className="font-mono">
+            Approved: {activeRun.summary.human_approved}/{activeRun.summary.total}
+          </GlassPill>
         </div>
 
         <div className="flex items-center gap-2">
@@ -273,7 +256,7 @@ export function TriageStudioClient() {
           >
             <Button variant="secondary" className="text-xs py-1.5" data-testid="export-html-link">
               <FileText className="h-3.5 w-3.5" />
-              <span>HTML</span>
+              <span>HTML Report</span>
             </Button>
           </a>
         </div>
@@ -284,7 +267,7 @@ export function TriageStudioClient() {
         <div
           role="status"
           data-testid="decision-toast"
-          className="flex items-center gap-2 rounded-xl border border-[#0D9488]/50 bg-[#0D9488]/12 px-4 py-2 text-sm text-[#115E59] dark:text-[#5EEAD4]"
+          className="flex items-center gap-2 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-4 py-2.5 text-sm text-[#0F766E] dark:border-[#0D9488]/50 dark:bg-[#0D9488]/20 dark:text-[#99F6E4]"
         >
           <CheckCircle2 className="h-4 w-4" />
           <span>{decisionSuccess}</span>
@@ -292,25 +275,23 @@ export function TriageStudioClient() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <Card className="lg:col-span-4 p-3.5 space-y-3">
+        <Card className="lg:col-span-4 p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#354B60] dark:text-[#B8D0DE]">
-              Findings ({filteredFindings.length}/{findings.length})
+              Alerts ({filteredFindings.length}/{findings.length})
             </h2>
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#7394AC]">
-              <Keyboard className="h-3.5 w-3.5" /> j/k
-            </span>
+            <span className="text-[11px] font-mono text-[#354B60] dark:text-[#B8D0DE]">j / k</span>
           </div>
 
           <div className="relative">
-            <Search className="h-4 w-4 absolute left-3 top-2 text-[#7394AC]" />
+            <Search className="h-4 w-4 absolute left-3 top-2.5 text-[#354B60] dark:text-[#B8D0DE]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search rule, file..."
+              placeholder="Search file or rule..."
               aria-label="Search findings"
-              className="w-full rounded-lg border border-[#354B60]/25 dark:border-[#B8D0DE]/20 bg-[#F0F5F7]/70 dark:bg-[#101820] pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#7394AC]"
+              className="w-full rounded-lg border border-[#B8D0DE] dark:border-[#B8D0DE]/25 bg-[#F0F5F7] dark:bg-[#101820] pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#7394AC]"
             />
           </div>
 
@@ -321,10 +302,10 @@ export function TriageStudioClient() {
                 type="button"
                 onClick={() => setStatusFilter(sf.value)}
                 className={cn(
-                  "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
                   statusFilter === sf.value
-                    ? "border-[#7394AC] bg-[#7394AC]/25 text-[#101820] dark:text-[#F0F5F7]"
-                    : "border-[#354B60]/20 dark:border-[#B8D0DE]/20 text-[#354B60] dark:text-[#B8D0DE]/80 hover:bg-[#354B60]/10"
+                    ? "border-[#354B60] bg-[#354B60] text-[#F0F5F7] dark:border-[#7394AC] dark:bg-[#7394AC] dark:text-[#101820]"
+                    : "border-[#B8D0DE] text-[#354B60] hover:bg-[#F0F5F7] dark:border-[#B8D0DE]/25 dark:text-[#B8D0DE] dark:hover:bg-[#223242]"
                 )}
               >
                 {sf.label}
@@ -332,49 +313,10 @@ export function TriageStudioClient() {
             ))}
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5">
-            <select
-              aria-label="Filter by severity"
-              value={severityFilter}
-              onChange={(e) => setSeverityFilter(e.target.value)}
-              className="rounded-lg border border-[#354B60]/20 dark:border-[#B8D0DE]/20 bg-white dark:bg-[#101820] px-2 py-1 text-[11px]"
-            >
-              <option value="all">Severity</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
-            <select
-              aria-label="Filter by tool"
-              value={toolFilter}
-              onChange={(e) => setToolFilter(e.target.value)}
-              className="rounded-lg border border-[#354B60]/20 dark:border-[#B8D0DE]/20 bg-white dark:bg-[#101820] px-2 py-1 text-[11px]"
-            >
-              <option value="all">Tool</option>
-              {availableTools.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter by human review state"
-              value={reviewFilter}
-              onChange={(e) => setReviewFilter(e.target.value)}
-              className="rounded-lg border border-[#354B60]/20 dark:border-[#B8D0DE]/20 bg-white dark:bg-[#101820] px-2 py-1 text-[11px]"
-            >
-              <option value="all">Review</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="overridden">Overridden</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5 max-h-[640px] overflow-y-auto pr-1">
+          <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">
             {filteredFindings.length === 0 ? (
-              <div className="py-6 text-center text-xs text-[#354B60] dark:text-[#B8D0DE]/75">
-                No matching findings.
+              <div className="py-6 text-center text-xs text-[#354B60] dark:text-[#B8D0DE]">
+                No matching alerts.
               </div>
             ) : (
               filteredFindings.map((item) => {
@@ -386,23 +328,20 @@ export function TriageStudioClient() {
                     onClick={() => setSelectedId(item.id)}
                     data-testid={`finding-row-${item.finding.finding_id}`}
                     className={cn(
-                      "w-full text-left rounded-xl border p-2.5 transition-all space-y-1",
+                      "w-full text-left rounded-xl border p-3 transition-colors space-y-1",
                       isSelected
-                        ? "border-[#7394AC] bg-[#7394AC]/15 shadow-sm"
-                        : "border-[#354B60]/15 dark:border-[#B8D0DE]/15 hover:border-[#7394AC]/60"
+                        ? "border-[#354B60] bg-[#F0F5F7] dark:border-[#7394AC] dark:bg-[#223242]"
+                        : "border-[#B8D0DE]/70 dark:border-[#B8D0DE]/20 hover:bg-[#F0F5F7]/60 dark:hover:bg-[#223242]/50"
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <StatusBadge status={item.outcome.status} />
-                      <span className="font-mono text-[10px] uppercase text-[#354B60] dark:text-[#B8D0DE]/75">
+                      <span className="font-mono text-[10px] uppercase text-[#354B60] dark:text-[#B8D0DE]">
                         {item.human_decision.state}
                       </span>
                     </div>
                     <div className="font-mono text-xs font-medium truncate">
                       {item.finding.uri}:{item.finding.start_line}
-                    </div>
-                    <div className="font-mono text-[11px] truncate text-[#354B60] dark:text-[#7394AC]">
-                      {item.finding.rule_id}
                     </div>
                   </button>
                 );
@@ -411,29 +350,15 @@ export function TriageStudioClient() {
           </div>
         </Card>
 
-        <div className="lg:col-span-8 space-y-3.5">
+        <div className="lg:col-span-8 space-y-4">
           {selectedFinding ? (
             <>
-              <Card className="p-3.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#7394AC]">
-                    {selectedFinding.finding.rule_id}
-                  </span>
-                  {selectedFinding.finding.cwe_ids.map((cwe) => (
-                    <GlassPill key={cwe} className="font-mono text-[11px] py-0.5">
-                      {cwe}
-                    </GlassPill>
-                  ))}
-                </div>
-                <StatusBadge status={selectedFinding.outcome.status} />
-              </Card>
-
               <CodeViewer context={selectedFinding.context} />
               <FourColumnCard item={selectedFinding} />
 
               <Card className="p-4 space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#354B60] dark:text-[#7394AC]">
-                  Human Sign-Off
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#354B60] dark:text-[#B8D0DE]">
+                  Your Sign-Off
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -449,7 +374,7 @@ export function TriageStudioClient() {
                       type="text"
                       value={reviewerName}
                       onChange={(e) => setReviewerName(e.target.value)}
-                      className="w-full rounded-lg border border-[#354B60]/25 dark:border-[#B8D0DE]/20 bg-white dark:bg-[#101820] px-3 py-1.5 text-sm"
+                      className="w-full rounded-lg border border-[#B8D0DE] dark:border-[#B8D0DE]/25 bg-white dark:bg-[#101820] px-3 py-1.5 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -463,7 +388,7 @@ export function TriageStudioClient() {
                       id="override-status-select"
                       value={overrideStatus}
                       onChange={(e) => setOverrideStatus(e.target.value as TriageStatus)}
-                      className="w-full rounded-lg border border-[#354B60]/25 dark:border-[#B8D0DE]/20 bg-white dark:bg-[#101820] px-3 py-1.5 text-sm"
+                      className="w-full rounded-lg border border-[#B8D0DE] dark:border-[#B8D0DE]/25 bg-white dark:bg-[#101820] px-3 py-1.5 text-sm"
                     >
                       <option value="confirmed">confirmed</option>
                       <option value="likely_false_positive">likely_false_positive</option>
@@ -486,7 +411,7 @@ export function TriageStudioClient() {
                     value={reviewNote}
                     onChange={(e) => setReviewNote(e.target.value)}
                     placeholder="Optional note..."
-                    className="w-full rounded-lg border border-[#354B60]/25 dark:border-[#B8D0DE]/20 bg-white dark:bg-[#101820] px-3 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-[#B8D0DE] dark:border-[#B8D0DE]/25 bg-white dark:bg-[#101820] px-3 py-1.5 text-sm"
                   />
                 </div>
 
@@ -513,8 +438,8 @@ export function TriageStudioClient() {
               </Card>
             </>
           ) : (
-            <Card className="p-8 text-center text-sm text-[#354B60] dark:text-[#B8D0DE]/80">
-              Select a finding on the left.
+            <Card className="p-8 text-center text-sm text-[#354B60] dark:text-[#B8D0DE]">
+              Select an alert on the left.
             </Card>
           )}
         </div>

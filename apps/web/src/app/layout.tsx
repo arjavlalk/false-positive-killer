@@ -16,9 +16,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "False Positive Killer (FPK) — SARIF Triage & Deterministic Verification",
+  title: "False Positive Killer — Security Alert Verification",
   description:
-    "Evidence-first SARIF 2.1.0 triage studio with pure-AST deterministic verifiers, reproducibility hashing, and human-in-the-loop sign-off.",
+    "Verify static-analysis SARIF alerts against local source code with deterministic checks and human sign-off.",
 };
 
 export default function RootLayout({
@@ -29,7 +29,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} dark`}
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen font-sans antialiased selection:bg-[#7394AC]/30">
